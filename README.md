@@ -1,258 +1,178 @@
----
-## title: British Airways Flight Booking Prediction
-emoji: ✈️
-colorFrom: blue
-colorTo: red
-sdk: gradio
-sdk_version: "6.9.0"
-python_version: "3.12"
-app_file: app.py
-pinned: false
----
-
 # British Airways Flight Booking Prediction
 
-Project Header
+![Project Header](assets/Project%20Header.jpg)
 
-A machine learning solution to predict customer flight booking behavior, enabling British Airways to implement proactive customer acquisition strategies.
-
-Try the live app on [Hugging Face Space](https://huggingface.co/spaces/mcikalmerdeka/british-airways-booking-prediction)
+A machine learning solution that estimates the probability a customer will complete a British Airways flight booking, enabling proactive marketing and customer-acquisition decisions.
 
 ## Project Overview
 
-End-to-end data science project that analyzes customer booking patterns, flight preferences, and trip characteristics to predict whether a customer will complete their flight booking. Includes comprehensive EDA, preprocessing pipelines with feature engineering, Random Forest classification model, and an interactive Gradio web interface for real-time booking predictions.
+This is an end-to-end data science project covering exploratory analysis, leakage-free preprocessing, model comparison, probability calibration, business-driven threshold selection, explainability, and a Streamlit application for individual and batch scoring.
+
+The deployed model is a **sigmoid-calibrated XGBoost classifier** trained on 49,281 unique booking enquiries after duplicate removal (29,584 training rows after outlier filtering).
 
 ## Key Results
 
-- **Model Algorithm**: Random Forest Classifier
-- **Performance Metrics**:
-  - Accuracy: 88.56% ± 0.37%
-  - Precision: 89.49% ± 0.54%
-  - Recall: 84.14% ± 0.56%
-  - F1 Score: 86.73% ± 0.43%
-  - ROC-AUC: 95.00% ± 0.19%
-- **Dataset Size**: 50,000 booking records (49,281 after preprocessing)
-- **Features Used**: 12 engineered features including booking origin, route, flight duration, and customer preferences
+| Metric | Held-out test result |
+|---|---|
+| ROC-AUC | **0.758** |
+| Recall at operating threshold | **60.1%** |
+| Precision at operating threshold | **31.5%** |
+| F1 at operating threshold | **41.3%** |
+| Accuracy | **74.4%** |
+| Brier score | **0.115** |
+| Operating threshold | **0.16** |
+| Test bookings | **7,393** |
+
+**Business impact:** targeting the top 20% of test customers by calibrated propensity captures **48.0% of actual bookers**, a **2.40× lift** over random targeting.
+
+> **Note:** the previous README reported 88.56% accuracy and 95% ROC-AUC. Those figures were not reproducible from the saved Random Forest artifact and have been replaced with the evaluated results above.
 
 ## Project Structure
 
 ```
-├── app.py                      # Gradio web interface (entry point)
-├── notebook_fix.ipynb          # EDA and model training notebook
-├── requirements.txt            # Python dependencies
-├── README.md                   # This file
-├── .github/workflows/          # GitHub Actions for HF deployment
-├── models/                     # Trained model artifacts
-│   ├── random_forest_model.joblib
-│   ├── encoders.joblib
-│   └── scalers.joblib
-├── assets/                     # Project images and media
-├── data/                       # Dataset files
+├── main.py                         # Streamlit entry point
+├── notebook.ipynb                  # EDA, preprocessing, modelling, evaluation
+├── booking_predictor/              # Application package
+│   ├── config.py                   # Filesystem paths
+│   ├── schema.py                   # Columns, feature order, encoding/scaling contract
+│   ├── pipeline.py                 # Raw row -> model input adapter
+│   ├── analytics.py                # Metrics, thresholds, gains, explanations
+│   ├── ui.py                       # Formatting, Altair charts, hero
+│   └── views/                      # Predict, Batch, Insights, About
+├── tests/                          # Pipeline, analytics, UI, app smoke tests
+├── data/
 │   ├── customer_booking.csv
-│   ├── test_data_5%_preprocessed.csv
-│   └── test_data_5%_raw.csv
-└── utils/                      # Reusable preprocessing and ML functions
-    ├── preprocessing.py
-    ├── feature_selection.py
-    ├── classification_evals_and_tuning.py
-    ├── visualization.py
-    ├── statistics.py
-    └── ab_testing.py
+│   ├── test_data_raw.csv
+│   ├── test_data_preprocessed.csv
+│   └── batch_example.csv
+├── models/
+│   ├── booking_model.joblib        # Calibrated deployment model
+│   ├── booking_base_model.joblib   # Base XGBoost for local explanations
+│   ├── encoders.joblib
+│   ├── scalers.joblib
+│   └── model_metadata.json
+├── utils/                          # Vendored data-science utilities (do not edit)
+├── assets/
+└── .streamlit/config.toml
 ```
 
 ## Quick Start
 
 ### Prerequisites
 
-- Python 3.11+
-- uv (recommended) or pip
+- Python 3.14+
+- [uv](https://docs.astral.sh/uv/) (recommended) or pip
 
 ### Installation
 
 ```bash
-# Clone repository
-git clone https://github.com/mcikalmerdeka/British-Airways-Flight-Booking-Prediction.git
-cd British-Airways-Flight-Booking-Prediction
-
-# Create virtual environment
-python -m venv .venv
-
-# Activate virtual environment
-# On Windows:
-.venv\Scripts\activate
-# On macOS/Linux:
-source .venv/bin/activate
-
-# Install dependencies (using pip)
-pip install -r requirements.txt
-
-# Or using uv (faster alternative)
 uv sync
 ```
 
-### Run the App
+Or with pip:
 
 ```bash
-python app.py
+pip install -r requirements.txt
 ```
 
-Access the app at `http://localhost:7860`
+### Run the notebook
+
+```bash
+uv run jupyter nbconvert --to notebook --execute --inplace \
+  --ExecutePreprocessor.timeout=3600 notebook.ipynb
+```
+
+The notebook writes the calibrated model, encoders, scalers, metadata, test files, and batch example.
+
+### Run the Streamlit app
+
+```bash
+uv run streamlit run main.py
+```
+
+Open `http://localhost:8501`.
+
+### Run the tests
+
+```bash
+uv run pytest
+```
 
 ## Features
 
-- **Multiple Input Options**: Manual individual entry or batch CSV upload
-- **Interactive Predictions**: Real-time booking completion probability with confidence scores
-- **Visual Analytics**:
-  - Probability gauge visualization
-  - Feature importance plots
-  - Confusion matrix for model evaluation
-  - Prediction distribution charts
-- **Batch Processing**: Efficient processing of multiple booking records
-- **Sample Data Testing**: Built-in test cases using actual test dataset
-- **Model Performance Display**: View comprehensive evaluation metrics
-
-## Technical Stack
-
-- Python 3.12+
-- scikit-learn (Random Forest, preprocessing, model evaluation)
-- pandas, numpy (data processing)
-- matplotlib, seaborn (visualization)
-- Gradio (web application)
-- joblib (model serialization)
-- category-encoders (frequency encoding)
-- imbalanced-learn (SMOTE for class balancing)
+- **Individual scoring:** choose the 11 fields the model uses, load a real high- or low-propensity example, and see the calibrated probability, lift, operating threshold, and local drivers.
+- **Batch scoring:** upload a CSV or use the 25-row example, review predictions and intent tiers, and download results. If the target column is present, observed performance is shown.
+- **Model insights:** held-out metrics, confusion matrix, precision/recall/F1 vs threshold, gain and permutation importance, dataset distributions, and cumulative gains.
+- **Model card:** data dictionary, calibration and threshold rationale, limitations, and artifact provenance.
+- **No silent row loss:** inference scores every row; outlier filtering happens only during training.
 
 ## Business Problem
 
-British Airways faces challenges in customer acquisition, with traditional reactive approaches becoming less effective in today's digital marketplace. With customers having access to extensive information online, waiting for customers to make bookings at the airport is too late. The airline needs a proactive approach to identify and target potential customers before they make their travel decisions.
-
-### Problem Statement
-
-How can we develop a machine learning system that predicts customer booking behavior to enable proactive targeting of potential customers and optimize marketing strategies?
-
-### Business Metrics
-
-- **Customer Acquisition Rate** [MAIN]: The rate at which the airline acquires new customers who book flights or holidays
-- **Model Predictive Power** [MAIN]: Evaluation metrics (accuracy, precision, recall, ROC-AUC) demonstrating the model's ability to identify potential customers
-
-### Goals
-
-- **Primary**: Enhanced customer acquisition through machine learning implementation with high recall to identify potential bookers
-- **Secondary**: Improved business intelligence to understand factors influencing customer booking decisions
-
-### Objectives
-
-1. Build a machine learning model that accurately predicts which customers are likely to book flights or holidays
-2. Identify key variables that influence booking decisions
-3. Provide actionable insights to improve customer acquisition strategies before customers embark on their holidays
+British Airways wants to identify likely bookers before they finish their travel decisions. Waiting for customers to arrive at the airport is too late. A propensity model lets marketing prioritise high-intent enquiries, allocate campaign spend more efficiently, and measure lift against a random-targeting baseline.
 
 ## Model Methodology
 
-### Data Preprocessing Pipeline
-
-1. **Data Cleaning**: Duplicate removal (719 duplicates found and removed)
-2. **Feature Engineering**:
-
-- Extracted origin and destination airport codes from route
-- Converted binary preference flags to categorical (Yes/No)
-
-3. **Feature Encoding**:
-
-- Binary encoding for sales channel
-- Frequency encoding for high-cardinality features (route, booking_origin)
-- One-hot encoding for trip type
-
-4. **Feature Scaling**:
-
-- Robust scaling for numerical features with outliers
-- MinMax scaling for bounded features
-
-5. **Class Balancing**: SMOTE oversampling (4:5 ratio) to handle 85% class imbalance
-
-### Feature Selection
-
-Selected 12 features based on statistical analysis:
-
-- **booking_origin**: Country where booking was made (18.2% importance)
-- **route**: Flight route code (12.7% importance)
-- **flight_duration**: Flight duration in hours (9.5% importance)
-- **length_of_stay**: Days at destination
-- **purchase_lead**: Days between booking and travel
-- **sales_channel**: Internet or Mobile
-- **num_passengers**: Number of passengers
-- **wants_extra_baggage**: Preference flag
-- **wants_preferred_seat**: Preference flag
-- **wants_in_flight_meals**: Preference flag
-- **trip_type_OneWay**: One-hot encoded
-- **trip_type_RoundTrip**: One-hot encoded
-
-### Model Training
-
-- **Algorithm**: Random Forest Classifier
-- **Validation Strategy**: Train/Validation/Test split (75%/15%/5%)
-- **Cross-Validation**: 5-fold CV for robust performance estimation
-- **Class Imbalance Handling**: SMOTE oversampling on training set only
-
-## Try the Live App
-
-Link to the deployed app: [British Airways Flight Booking Prediction](https://huggingface.co/spaces/mcikalmerdeka/british-airways-booking-prediction)
-
-## How to Use
-
-1. **Manual Entry**:
-
-- Fill in trip details (passengers, route, duration)
-- Enter booking information (channel, origin country, lead time)
-- Set flight schedule and preferences (baggage, seat, meals)
-- Click "Predict" to see booking probability with confidence gauge
-
-2. **Upload CSV**:
-
-- Prepare CSV with required columns matching the dataset format
-- Upload for batch predictions
-- Download results with predictions and probabilities
-
-3. **Sample Data**:
-
-- Test with random samples from actual test dataset
-- View confusion matrix and performance metrics
-- Compare predicted vs actual outcomes
+- **Split:** stratified 70% train / 15% validation / 15% test (`random_state=42`).
+- **Outliers:** IQR 1.5 on `purchase_lead` and `length_of_stay`, fitted on train and applied to validation; test untouched.
+- **Encoding:** binary sales channel, frequency route/booking origin, one-hot trip type. Unknown categories are handled at inference.
+- **Feature selection:** correlation, ANOVA, mutual information, and categorical association. `flight_hour` and `flight_day` were explored but excluded from the deployed schema.
+- **Scaling:** robust scaling for skewed/count features; min-max for bounded features.
+- **Imbalance:** SMOTE 4:5 on the training set only.
+- **Model comparison:** Logistic Regression, KNN, Decision Tree, Random Forest, Gradient Boosting, and XGBoost. XGBoost won on validation ROC-AUC.
+- **Calibration:** sigmoid calibration on validation, restoring a mean probability close to the real 15% booking rate.
+- **Operating threshold:** maximum F1 subject to recall ≥ 0.60. The selected threshold is **0.16**.
+- **Explainability:** gain importance, permutation importance with `scoring="roc_auc"`, and local XGBoost SHAP contributions.
 
 ## Data Dictionary
 
-| Feature               | Description                                | Type        | Importance |
-| --------------------- | ------------------------------------------ | ----------- | ---------- |
-| booking_origin        | Country where booking was made             | Categorical | 18.2%      |
-| route                 | Flight route (origin-destination)          | Categorical | 12.7%      |
-| flight_duration       | Total flight duration in hours             | Numerical   | 9.5%       |
-| length_of_stay        | Number of days at destination              | Numerical   | High       |
-| purchase_lead         | Days between booking and travel            | Numerical   | Medium     |
-| sales_channel         | Booking channel (Internet/Mobile)          | Binary      | Low        |
-| trip_type             | Type of trip (RoundTrip/OneWay/CircleTrip) | Categorical | Low        |
-| num_passengers        | Number of passengers                       | Numerical   | Low        |
-| wants_extra_baggage   | Extra baggage preference                   | Binary      | Medium     |
-| wants_preferred_seat  | Preferred seat preference                  | Binary      | Medium     |
-| wants_in_flight_meals | In-flight meals preference                 | Binary      | Low        |
+| Feature | Description | Used by model |
+|---|---|---|
+| `num_passengers` | Number of passengers travelling | Yes |
+| `sales_channel` | Internet or Mobile | Yes |
+| `trip_type` | Round trip, one way, or circle trip | Yes |
+| `purchase_lead` | Days between booking and travel | Yes |
+| `length_of_stay` | Days spent at the destination | Yes |
+| `route` | Origin-to-destination route code | Yes |
+| `booking_origin` | Country where the booking was made | Yes |
+| `wants_extra_baggage` | Extra baggage preference | Yes |
+| `wants_preferred_seat` | Preferred seat preference | Yes |
+| `wants_in_flight_meals` | In-flight meals preference | Yes |
+| `flight_duration` | Total flight duration in hours | Yes |
+| `flight_hour` | Hour of flight departure | No |
+| `flight_day` | Day of week of flight departure | No |
+| `booking_complete` | Target: completed booking | Target |
 
-## Key Insights
+`origin_airport` and `destination_airport` are EDA-only derived columns.
 
-1. **Booking Origin** is the strongest predictor (18.2% importance) - customers from certain countries have significantly different booking patterns
-2. **Route** is the second most important feature (12.7%) - specific destinations drive booking behavior
-3. **Flight Duration** affects booking likelihood (9.5%) - longer flights show different patterns
-4. **Customer Preferences** (baggage, seat, meals) collectively contribute to predictions
-5. Model achieves excellent ROC-AUC of 95%, indicating strong discriminative power
+## How to Use
 
-## Files Managed by Git LFS
+1. **Predict:** open the Predict tab, load an example or enter booking details, and submit. The result shows the calibrated probability, predicted outcome, lift, threshold, and top local drivers.
+2. **Batch:** open the Batch tab, upload a CSV with the 11 required fields, or load the example. Review the table and download results.
+3. **Insights:** inspect test metrics, the confusion matrix, threshold trade-offs, feature importance, dataset distributions, and targeting lift.
+4. **About:** read the model card, data dictionary, and limitations.
 
-- `models/*.joblib` - Trained model files
-- `assets/*.jpg` - Project images
+## Limitations and Next Steps
+
+- The dataset has limited signal; the honest test ROC-AUC is about **0.76**, not the stale 0.95 claim.
+- Calibration and the operating threshold were selected on validation; the test set is the only fully held-out estimate.
+- The model is trained on historical observational data. It supports prioritisation, not causal claims about individual features.
+- Scores should not be used for pricing, eligibility, or other high-stakes decisions without human review and a fairness assessment.
+- Retrain when booking rate, route mix, pricing, or seasonality shifts.
+- A stronger next iteration would put SMOTE inside the cross-validation folds, add campaign holdout data, and monitor calibration drift in production.
+
+## Technical Stack
+
+- Python 3.14+
+- pandas, numpy
+- scikit-learn, XGBoost, imbalanced-learn, category-encoders
+- Streamlit, Altair
+- matplotlib, seaborn (notebook only)
+- pytest
 
 ## Author
 
-**Muhammad Cikal Merdeka** | Data Analyst/Data Scientist
+**Muhammad Cikal Merdeka** | Data Analyst / Data Scientist
 
 - [GitHub](https://github.com/mcikalmerdeka)
 - [LinkedIn](https://www.linkedin.com/in/mcikalmerdeka)
 - [Email](mailto:mcikalmerdeka@gmail.com)
-
----
