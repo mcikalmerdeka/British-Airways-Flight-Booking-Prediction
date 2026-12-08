@@ -1,4 +1,13 @@
 __pycache__/
 .venv/
-reference/
-.env
+
+# AXIOM
+.agents/
+.env.axiom
+opencode.json
+
+# Superpowers
+docs/superpowers/
+
+# Other
+other/
