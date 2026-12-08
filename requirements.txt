@@ -1,9 +1,14 @@
+altair
 category-encoders
 ipykernel
 joblib
 matplotlib
+nbclient
+nbconvert
+nbformat
 numpy
 pandas
+pytest
 scikit-learn
 scipy
 seaborn

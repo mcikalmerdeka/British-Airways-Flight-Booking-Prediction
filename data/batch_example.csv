@@ -1,0 +1,26 @@
+num_passengers,sales_channel,trip_type,purchase_lead,length_of_stay,route,booking_origin,wants_extra_baggage,wants_preferred_seat,wants_in_flight_meals,flight_duration,booking_complete
+1,Internet,RoundTrip,53,3,DMKOOL,Australia,1,0,1,8.83,0
+1,Internet,RoundTrip,235,6,ICNKBV,South Korea,1,1,1,6.62,0
+1,Internet,RoundTrip,18,6,ICNSIN,Singapore,0,0,0,6.62,1
+2,Internet,RoundTrip,106,20,DMKMEL,Australia,1,0,1,8.83,0
+2,Internet,RoundTrip,33,35,KIXSUB,Japan,1,0,0,7.0,1
+1,Internet,RoundTrip,44,5,KBRMEL,Malaysia,1,0,0,8.83,1
+1,Internet,RoundTrip,29,29,MRUPER,Australia,0,0,1,7.42,0
+2,Internet,RoundTrip,35,25,DMKOOL,Australia,1,1,0,8.83,0
+1,Internet,RoundTrip,22,6,DMKMEL,Chile,1,0,0,8.83,0
+2,Internet,RoundTrip,59,88,ICNVTZ,South Korea,0,1,1,6.62,0
+8,Internet,RoundTrip,22,71,MNLPER,Australia,1,0,0,5.62,0
+5,Internet,RoundTrip,100,6,ICNJHB,Malaysia,1,1,1,6.62,1
+2,Mobile,RoundTrip,79,6,HKTSYD,Australia,1,1,0,8.58,0
+1,Internet,RoundTrip,31,18,ICNPER,Australia,1,0,0,6.62,0
+1,Internet,RoundTrip,72,303,MAAMEL,Australia,1,1,1,8.83,0
+2,Internet,RoundTrip,47,18,COKSYD,Australia,1,1,1,8.58,0
+2,Internet,RoundTrip,231,29,OOLVTE,Australia,1,1,0,8.83,0
+1,Internet,RoundTrip,21,4,SBWTPE,Taiwan,1,0,0,4.67,1
+2,Internet,RoundTrip,100,75,CANPER,China,1,1,1,5.62,0
+1,Internet,RoundTrip,1,3,MNLPER,Australia,0,0,0,5.62,1
+2,Internet,RoundTrip,17,4,AKLKUL,Malaysia,1,0,1,8.83,0
+1,Internet,RoundTrip,353,6,DMKSYD,Australia,0,0,1,8.58,0
+1,Internet,RoundTrip,34,4,DPSHND,Japan,0,0,1,7.57,0
+2,Internet,RoundTrip,316,32,COKPER,Australia,1,1,1,5.62,0
+2,Internet,RoundTrip,81,4,CMBSYD,Australia,0,0,0,8.58,0

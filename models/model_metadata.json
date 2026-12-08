@@ -1,0 +1,253 @@
+{
+  "generated_at": "2026-12-08T13:52:47.403787+00:00",
+  "model": {
+    "name": "XGBoost",
+    "calibrated": true,
+    "calibration_method": "sigmoid",
+    "explanation_method": "xgb_pred_contribs",
+    "threshold": 0.16,
+    "threshold_rule": "max F1 with recall >= 0.60",
+    "feature_columns": [
+      "booking_origin",
+      "route",
+      "flight_duration",
+      "length_of_stay",
+      "sales_channel",
+      "purchase_lead",
+      "wants_extra_baggage",
+      "wants_preferred_seat",
+      "wants_in_flight_meals",
+      "num_passengers",
+      "trip_type_OneWay",
+      "trip_type_RoundTrip"
+    ],
+    "raw_input_columns": [
+      "num_passengers",
+      "sales_channel",
+      "trip_type",
+      "purchase_lead",
+      "length_of_stay",
+      "route",
+      "booking_origin",
+      "wants_extra_baggage",
+      "wants_preferred_seat",
+      "wants_in_flight_meals",
+      "flight_duration"
+    ],
+    "best_params": {
+      "xgb__colsample_bytree": 0.8,
+      "xgb__eval_metric": "logloss",
+      "xgb__learning_rate": 0.1,
+      "xgb__max_depth": 6,
+      "xgb__n_estimators": 200,
+      "xgb__n_jobs": -1,
+      "xgb__subsample": 0.8,
+      "xgb__tree_method": "hist"
+    }
+  },
+  "split": {
+    "strategy": "stratified 70/15/15",
+    "random_state": 42,
+    "counts": {
+      "train": 34496,
+      "validation": 7392,
+      "test": 7393
+    },
+    "post_filter_counts": {
+      "train": 29584,
+      "validation": 6339
+    }
+  },
+  "preprocessing": {
+    "outlier_columns": [
+      "purchase_lead",
+      "length_of_stay"
+    ],
+    "outlier_method": "iqr",
+    "outlier_threshold": 1.5,
+    "smote_strategy": 0.8,
+    "encoding": {
+      "binary_columns": [
+        "sales_channel"
+      ],
+      "frequency_columns": [
+        "route",
+        "booking_origin"
+      ],
+      "nominal_columns": [
+        "trip_type"
+      ],
+      "drop_first": true,
+      "handle_unknown": "ignore"
+    },
+    "scaling": {
+      "robust": {
+        "columns": [
+          "booking_origin",
+          "route",
+          "flight_duration",
+          "length_of_stay",
+          "purchase_lead"
+        ]
+      },
+      "minmax": {
+        "columns": [
+          "sales_channel",
+          "num_passengers"
+        ]
+      }
+    }
+  },
+  "metrics": {
+    "validation": {
+      "n": 6339,
+      "base_rate": 0.15049692380501656,
+      "threshold": 0.16,
+      "accuracy": 0.7496450544249882,
+      "precision": 0.32542746828461117,
+      "recall": 0.6184486373165619,
+      "f1": 0.4264546440187929,
+      "roc_auc": 0.7734127331725482,
+      "brier": 0.11352821169507628,
+      "log_loss": 0.3689556809702014
+    },
+    "test": {
+      "n": 7393,
+      "base_rate": 0.15000676315433517,
+      "threshold": 0.16,
+      "accuracy": 0.7436764506966049,
+      "precision": 0.314622641509434,
+      "recall": 0.6014427412082958,
+      "f1": 0.4131310003096934,
+      "roc_auc": 0.7582731186708599,
+      "brier": 0.11461642810866339,
+      "log_loss": 0.3732763883700349
+    }
+  },
+  "importance": {
+    "gain": [
+      {
+        "feature": "booking_origin",
+        "importance": 0.20232489705085754
+      },
+      {
+        "feature": "length_of_stay",
+        "importance": 0.1840040385723114
+      },
+      {
+        "feature": "num_passengers",
+        "importance": 0.16979531943798065
+      },
+      {
+        "feature": "flight_duration",
+        "importance": 0.09282488375902176
+      },
+      {
+        "feature": "sales_channel",
+        "importance": 0.08570323139429092
+      },
+      {
+        "feature": "wants_extra_baggage",
+        "importance": 0.05223994702100754
+      },
+      {
+        "feature": "route",
+        "importance": 0.04474871978163719
+      },
+      {
+        "feature": "trip_type_RoundTrip",
+        "importance": 0.04440806061029434
+      },
+      {
+        "feature": "trip_type_OneWay",
+        "importance": 0.036870840936899185
+      },
+      {
+        "feature": "purchase_lead",
+        "importance": 0.03202298283576965
+      },
+      {
+        "feature": "wants_preferred_seat",
+        "importance": 0.03097481280565262
+      },
+      {
+        "feature": "wants_in_flight_meals",
+        "importance": 0.024082301184535027
+      }
+    ],
+    "permutation": [
+      {
+        "feature": "booking_origin",
+        "importance_mean": 0.14309496286100826,
+        "importance_std": 0.009666520081914952
+      },
+      {
+        "feature": "route",
+        "importance_mean": 0.03485810500166755,
+        "importance_std": 0.003181436336857378
+      },
+      {
+        "feature": "flight_duration",
+        "importance_mean": 0.027512930200736085,
+        "importance_std": 0.0028525345635244284
+      },
+      {
+        "feature": "length_of_stay",
+        "importance_mean": 0.014018297719199402,
+        "importance_std": 0.00490662456904698
+      },
+      {
+        "feature": "sales_channel",
+        "importance_mean": 0.011105250198164685,
+        "importance_std": 0.001910190214711565
+      },
+      {
+        "feature": "purchase_lead",
+        "importance_mean": 0.00948057356080323,
+        "importance_std": 0.0014854139165062518
+      },
+      {
+        "feature": "wants_extra_baggage",
+        "importance_mean": 0.008847437119706435,
+        "importance_std": 0.0022695749665142284
+      },
+      {
+        "feature": "wants_preferred_seat",
+        "importance_mean": 0.004764702202166471,
+        "importance_std": 0.0008298173524402605
+      },
+      {
+        "feature": "wants_in_flight_meals",
+        "importance_mean": 0.0029712484911658564,
+        "importance_std": 0.0005155179581145795
+      },
+      {
+        "feature": "trip_type_RoundTrip",
+        "importance_mean": 0.0015350649365559077,
+        "importance_std": 0.0004158189801831322
+      },
+      {
+        "feature": "trip_type_OneWay",
+        "importance_mean": 2.3934718485896234e-05,
+        "importance_std": 3.1338852512121976e-05
+      },
+      {
+        "feature": "num_passengers",
+        "importance_mean": -0.0003021112488009736,
+        "importance_std": 0.001875579810944867
+      }
+    ]
+  },
+  "business_simulation": {
+    "target_fraction": 0.2,
+    "captured_bookers_fraction": 0.47971145175834085,
+    "lift": 2.398557258791704
+  },
+  "libraries": {
+    "python": "3.14.3",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "pandas": "3.1.2",
+    "category_encoders": "2.13.0"
+  }
+}
